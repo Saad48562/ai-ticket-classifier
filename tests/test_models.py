@@ -1,16 +1,17 @@
 """Tests for Pydantic models."""
-import pytest
 from datetime import datetime
 
+import pytest
+
 from app.models.ticket import (
-    TicketCategory,
-    TicketPriority,
-    TicketInput,
-    SOPChunk,
     ClassificationResult,
-    RAGResult,
-    TicketResponse,
     HealthResponse,
+    RAGResult,
+    SOPChunk,
+    TicketCategory,
+    TicketInput,
+    TicketPriority,
+    TicketResponse,
 )
 
 

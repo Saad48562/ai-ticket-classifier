@@ -1,10 +1,11 @@
 """Tests for Bedrock service (unit tests with mocking)."""
-import pytest
-from unittest.mock import Mock, patch, MagicMock
 import json
+from unittest.mock import patch
 
+import pytest
+
+from app.models.ticket import ClassificationResult, TicketCategory, TicketPriority
 from app.services.bedrock_service import BedrockService
-from app.models.ticket import TicketCategory, TicketPriority, ClassificationResult
 
 
 class TestBedrockService:

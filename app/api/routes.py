@@ -1,16 +1,17 @@
 """FastAPI routes for ticket classification and RAG."""
-import uuid
-import time
 import logging
+import time
+import uuid
+
 from fastapi import APIRouter, HTTPException, status
 
 from app.core.config import settings
 from app.models.ticket import (
+    ClassificationResult,
+    HealthResponse,
+    RAGResult,
     TicketInput,
     TicketResponse,
-    HealthResponse,
-    ClassificationResult,
-    RAGResult,
 )
 from app.services.bedrock_service import bedrock_service
 from app.services.rag_service import rag_service
@@ -61,11 +62,11 @@ async def classify_ticket(ticket: TicketInput) -> TicketResponse:
 
         return response
 
-    except Exception as e:
+    except (ValueError, RuntimeError, ConnectionError) as e:
         logger.error(f"Ticket classification failed: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Classification failed: {str(e)}",
+            detail=f"Classification failed: {e!s}",
         )
 
 
@@ -73,7 +74,7 @@ async def classify_ticket(ticket: TicketInput) -> TicketResponse:
 async def classify_only(ticket: TicketInput) -> ClassificationResult:
     try:
         return bedrock_service.classify_ticket(ticket.subject, ticket.description)
-    except Exception as e:
+    except (ValueError, RuntimeError, ConnectionError) as e:
         logger.error(f"Classification failed: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -85,7 +86,7 @@ async def classify_only(ticket: TicketInput) -> ClassificationResult:
 async def rag_search(query: str, top_k: int = 3, threshold: float = 0.7) -> RAGResult:
     try:
         return rag_service.retrieve(query, top_k=top_k, threshold=threshold)
-    except Exception as e:
+    except (ValueError, RuntimeError, ConnectionError) as e:
         logger.error(f"RAG search failed: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

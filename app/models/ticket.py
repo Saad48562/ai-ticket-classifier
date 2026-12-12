@@ -1,8 +1,8 @@
 """Pydantic models for ticket classification and RAG responses."""
 from datetime import datetime
 from enum import Enum
-from typing import Optional
-from pydantic import BaseModel, Field, ConfigDict
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class TicketCategory(str, Enum):
@@ -31,8 +31,8 @@ class TicketInput(BaseModel):
 
     subject: str = Field(..., min_length=3, max_length=200)
     description: str = Field(..., min_length=10, max_length=5000)
-    user_id: Optional[str] = None
-    asset_tag: Optional[str] = None
+    user_id: str | None = None
+    asset_tag: str | None = None
 
 
 class SOPChunk(BaseModel):

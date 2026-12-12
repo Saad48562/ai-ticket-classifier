@@ -2,14 +2,15 @@
 import json
 import logging
 from pathlib import Path
-from typing import Optional
 
+import boto3
+import botocore.exceptions
 import numpy as np
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from app.core.config import settings
-from app.models.ticket import SOPChunk, RAGResult
+from app.models.ticket import RAGResult, SOPChunk
 from app.services.bedrock_service import bedrock_service
 
 logger = logging.getLogger(__name__)
@@ -17,9 +18,9 @@ logger = logging.getLogger(__name__)
 
 class RAGService:
     def __init__(self):
-        self._embedder: Optional[SentenceTransformer] = None
+        self._embedder: SentenceTransformer | None = None
         self._chunks: list[SOPChunk] = []
-        self._embeddings: Optional[np.ndarray] = None
+        self._embeddings: np.ndarray | None = None
         self._loaded = False
 
     @property
@@ -29,7 +30,7 @@ class RAGService:
             self._embedder = SentenceTransformer("all-MiniLM-L6-v2")
         return self._embedder
 
-    def load_sops(self, sops_dir: Optional[Path] = None) -> int:
+    def load_sops(self, sops_dir: Path | None = None) -> int:
         sops_dir = sops_dir or settings.sops_dir
         if not sops_dir.exists():
             logger.warning(f"SOPs directory not found: {sops_dir}")
@@ -53,7 +54,7 @@ class RAGService:
 
     def _chunk_text(self, text: str, source_file: str, chunk_size: int = 500, overlap: int = 50) -> list[SOPChunk]:
         words = text.split()
-        chunks = []
+        chunks: list[SOPChunk] = []
 
         for i in range(0, len(words), chunk_size - overlap):
             chunk_words = words[i:i + chunk_size]
@@ -85,14 +86,14 @@ class RAGService:
                     self._embeddings = embeddings
                     logger.info(f"Generated {len(embeddings)} embeddings via Bedrock")
                     return
-            except Exception as e:
+            except (boto3.exceptions.Boto3Error, botocore.exceptions.BotoCoreError, json.JSONDecodeError, KeyError, ConnectionError) as e:
                 logger.warning(f"Bedrock embeddings failed, falling back to local model: {e}")
 
         logger.info("Generating embeddings via local model...")
         self._embeddings = self.embedder.encode(texts, convert_to_numpy=True, show_progress_bar=True)
         logger.info(f"Generated {len(self._embeddings)} embeddings locally")
 
-    def retrieve(self, query: str, top_k: Optional[int] = None, threshold: Optional[float] = None) -> RAGResult:
+    def retrieve(self, query: str, top_k: int | None = None, threshold: float | None = None) -> RAGResult:
         if not self._loaded or len(self._chunks) == 0:
             logger.warning("No SOPs loaded, returning empty result")
             return RAGResult(relevant_chunks=[], summary="No SOP knowledge base available.", sources=[])
@@ -135,7 +136,7 @@ class RAGService:
         if bedrock_service.is_available():
             try:
                 return bedrock_service.get_embeddings([query])[0]
-            except Exception as e:
+            except (boto3.exceptions.Boto3Error, botocore.exceptions.BotoCoreError, json.JSONDecodeError, KeyError, ConnectionError) as e:
                 logger.warning(f"Bedrock query embedding failed, using local: {e}")
 
         return self.embedder.encode([query], convert_to_numpy=True)[0]
@@ -166,7 +167,7 @@ class RAGService:
                 )
                 result = json.loads(response["body"].read())
                 return result["content"][0]["text"].strip()
-            except Exception as e:
+            except (boto3.exceptions.Boto3Error, botocore.exceptions.BotoCoreError, json.JSONDecodeError, KeyError, ConnectionError) as e:
                 logger.warning(f"Bedrock synthesis failed, using simple concatenation: {e}")
 
         return "\n\n".join([f"**From {c.source_file}:**\n{c.content[:300]}..." for c in chunks[:3]])

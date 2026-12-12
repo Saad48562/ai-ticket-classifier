@@ -2,21 +2,21 @@
 import json
 import logging
 import time
-from typing import Optional
 
 import boto3
+import botocore.exceptions
 import numpy as np
 from botocore.config import Config
 
 from app.core.config import settings
-from app.models.ticket import TicketCategory, TicketPriority, ClassificationResult
+from app.models.ticket import ClassificationResult, TicketCategory, TicketPriority
 
 logger = logging.getLogger(__name__)
 
 
 class BedrockService:
     def __init__(self):
-        self._client: Optional[boto3.client] = None
+        self._client: boto3.client | None = None
 
     @property
     def client(self) -> boto3.client:
@@ -33,15 +33,24 @@ class BedrockService:
         return self._client
 
     def is_available(self) -> bool:
+        """Check if Bedrock is available by verifying credentials and client access."""
         try:
+            # Check if AWS credentials exist before attempting client operations
+            session = boto3.Session()
+            credentials = session.get_credentials()
+            if not credentials or not credentials.access_key:
+                return False
             _ = self.client
             return True
-        except Exception as e:
+        except (boto3.exceptions.Boto3Error, botocore.exceptions.BotoCoreError) as e:
             logger.warning(f"Bedrock client not available: {e}")
             return False
 
     def classify_ticket(self, subject: str, description: str) -> ClassificationResult:
         prompt = self._build_classification_prompt(subject, description)
+
+        if not self.is_available():
+            return self._fallback_classification(subject, description)
 
         try:
             start = time.perf_counter()
@@ -63,11 +72,14 @@ class BedrockService:
             logger.info(f"Bedrock classification took {elapsed_ms:.0f}ms")
             return self._parse_classification_response(content)
 
-        except Exception as e:
+        except (boto3.exceptions.Boto3Error, botocore.exceptions.BotoCoreError, json.JSONDecodeError, KeyError, ConnectionError) as e:
             logger.error(f"Bedrock classification failed: {e}")
             return self._fallback_classification(subject, description)
 
     def get_embeddings(self, texts: list[str]) -> np.ndarray:
+        if not self.is_available():
+            raise ConnectionError("Bedrock not available")
+
         embeddings = []
         for text in texts:
             response = self.client.invoke_model(
@@ -105,8 +117,7 @@ Respond with ONLY a valid JSON object:
             json_str = content.strip()
             if json_str.startswith("```"):
                 json_str = json_str.split("```")[1]
-                if json_str.startswith("json"):
-                    json_str = json_str[4:]
+                json_str = json_str.removeprefix("json")
             json_str = json_str.strip()
             data = json.loads(json_str)
 
@@ -116,7 +127,7 @@ Respond with ONLY a valid JSON object:
                 priority=TicketPriority(data["priority"]),
                 reasoning=data["reasoning"],
             )
-        except Exception as e:
+        except (json.JSONDecodeError, KeyError, ValueError) as e:
             logger.error(f"Failed to parse classification response: {e}")
             raise ValueError(f"Invalid classification response: {content}")
 

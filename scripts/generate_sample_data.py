@@ -255,7 +255,7 @@ Procedures for mail flow issues, Outlook client problems, and security reporting
 5. **User guidance** - Verify sender address (not just display name), hover links, report urgency/threats
 """,
 
-    "sop-printer-troubleshooting.md": """# SOP: Printer Troubleshooting
+    "sop-printer-troubleshooting.md": r"""# SOP: Printer Troubleshooting
 
 ## Scope
 Network and local printer issues for HP, Canon, Brother enterprise devices.
@@ -300,7 +300,7 @@ Network and local printer issues for HP, Canon, Brother enterprise devices.
 5. **Firmware update** - Often fixes connectivity bugs
 """,
 
-    "sop-vpn-troubleshooting.md": """# SOP: VPN (Cisco AnyConnect) Troubleshooting
+    "sop-vpn-troubleshooting.md": r"""# SOP: VPN (Cisco AnyConnect) Troubleshooting
 
 ## Scope
 Remote access VPN issues for Windows/macOS clients.

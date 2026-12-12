@@ -1,15 +1,16 @@
 """Main FastAPI application entry point."""
 import logging
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-from app.core.config import settings
 from app.api.routes import router as api_router
-from app.services.rag_service import rag_service
+from app.core.config import settings
 from app.services.bedrock_service import bedrock_service
+from app.services.rag_service import rag_service
 
 logging.basicConfig(
     level=logging.INFO,

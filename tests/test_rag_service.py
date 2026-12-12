@@ -1,12 +1,13 @@
 """Tests for RAG service (unit tests with mocking)."""
-import pytest
-from unittest.mock import Mock, patch, MagicMock
-import numpy as np
-from pathlib import Path
 import tempfile
+from pathlib import Path
+from unittest.mock import Mock
 
+import numpy as np
+import pytest
+
+from app.models.ticket import RAGResult, SOPChunk
 from app.services.rag_service import RAGService
-from app.models.ticket import SOPChunk, RAGResult
 
 
 @pytest.fixture
