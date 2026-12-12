@@ -1,0 +1,226 @@
+[
+  {
+    "subject": "Laptop screen flickering intermittently",
+    "description": "My Dell Latitude 7420 screen started flickering about 2 hours ago. It happens randomly, sometimes every few minutes. External monitor works fine. Tried updating graphics driver but issue persists. Asset tag: LT-2024-0156",
+    "category": "hardware",
+    "priority": "high",
+    "id": "TKT-0001",
+    "created_at": "2024-11-03T10:27:00"
+  },
+  {
+    "subject": "Keyboard keys not responding on desktop",
+    "description": "Several keys (E, R, T, Y) on my mechanical keyboard are not registering presses. Cleaned with compressed air, no improvement. Need replacement keyboard. Asset: DT-2023-0089",
+    "category": "hardware",
+    "priority": "medium",
+    "id": "TKT-0002",
+    "created_at": "2024-11-08T18:50:00"
+  },
+  {
+    "subject": "Monitor not detected after docking station update",
+    "description": "After Windows update, my second monitor (connected via USB-C docking station) is not detected. Laptop screen works. Tried different cables and ports. Dell WD19 dock, dual 27\" monitors.",
+    "category": "hardware",
+    "priority": "high",
+    "id": "TKT-0003",
+    "created_at": "2024-11-08T09:03:00"
+  },
+  {
+    "subject": "Outlook crashes when opening large attachments",
+    "description": "Outlook 365 crashes consistently when trying to open PDF attachments larger than 10MB. Event viewer shows 'OLK' error. Repaired Office installation, cleared cache, issue persists.",
+    "category": "software",
+    "priority": "medium",
+    "id": "TKT-0004",
+    "created_at": "2024-11-20T10:28:00"
+  },
+  {
+    "subject": "Adobe Acrobat Pro license activation failing",
+    "description": "Trying to activate Adobe Acrobat Pro with enterprise license. Getting error 'License server unavailable'. Other apps activate fine. Need to complete client proposal by EOD.",
+    "category": "software",
+    "priority": "high",
+    "id": "TKT-0005",
+    "created_at": "2024-11-27T17:28:00"
+  },
+  {
+    "subject": "Windows 11 update stuck at 87%",
+    "description": "Feature update 23H2 has been stuck at 87% for 3 hours. Tried restarting, same issue. Disk space is 45GB free. Laptop is needed for tomorrow's presentation.",
+    "category": "software",
+    "priority": "critical",
+    "id": "TKT-0006",
+    "created_at": "2024-11-05T18:29:00"
+  },
+  {
+    "subject": "WiFi keeps disconnecting on 5GHz band",
+    "description": "Laptop disconnects from 5GHz WiFi every 10-15 minutes. 2.4GHz is stable. Updated WiFi driver, reset network settings. Other devices on 5GHz work fine. Intel AX210 card.",
+    "category": "network",
+    "priority": "high",
+    "id": "TKT-0007",
+    "created_at": "2024-11-09T17:04:00"
+  },
+  {
+    "subject": "Cannot access internal SharePoint site",
+    "description": "Getting 'This site can't be reached' for sharepoint.company.com. External sites work. VPN is connected. DNS flush didn't help. Colleagues can access it fine.",
+    "category": "network",
+    "priority": "medium",
+    "id": "TKT-0008",
+    "created_at": "2024-11-01T13:57:00"
+  },
+  {
+    "subject": "Slow internet speed on wired connection",
+    "description": "Getting 15 Mbps on gigabit ethernet port. Speed test on phone (WiFi) shows 850 Mbps. Tried different cable, different switch port. Started yesterday after power outage.",
+    "category": "network",
+    "priority": "medium",
+    "id": "TKT-0009",
+    "created_at": "2024-11-16T15:56:00"
+  },
+  {
+    "subject": "Account locked out after password change",
+    "description": "Changed password via self-service portal. Now getting 'account locked' on all systems (VPN, email, Windows login). Tried waiting 30 mins, still locked. Need access for deployment window.",
+    "category": "access",
+    "priority": "critical",
+    "id": "TKT-0010",
+    "created_at": "2024-11-02T11:36:00"
+  },
+  {
+    "subject": "Need access to Finance shared drive",
+    "description": "New hire in Finance department needs access to \\\\fileserver\\finance\\budgets. Manager approved. Ticket raised 2 days ago, no update. Onboarding blocked.",
+    "category": "access",
+    "priority": "high",
+    "id": "TKT-0011",
+    "created_at": "2024-11-25T12:35:00"
+  },
+  {
+    "subject": "MFA not working after phone change",
+    "description": "Got new phone, Microsoft Authenticator codes not working. Can't access 365 portal to reconfigure. Backup codes not saved. Need admin to reset MFA.",
+    "category": "access",
+    "priority": "high",
+    "id": "TKT-0012",
+    "created_at": "2024-11-26T12:37:00"
+  },
+  {
+    "subject": "Not receiving external emails since morning",
+    "description": "Stopped receiving emails from outside domains (Gmail, Outlook.com, client domains) around 9 AM. Internal emails work. Sent test from personal Gmail - not received. No bounce messages.",
+    "category": "email",
+    "priority": "critical",
+    "id": "TKT-0013",
+    "created_at": "2024-11-04T11:39:00"
+  },
+  {
+    "subject": "Sent emails stuck in Outbox",
+    "description": "Emails with attachments >5MB stay in Outbox. Small emails send fine. Outbox shows 'Sending...' but never completes. Tried recreate profile, same issue. Outlook 365 on Windows 11.",
+    "category": "email",
+    "priority": "high",
+    "id": "TKT-0014",
+    "created_at": "2024-11-02T12:17:00"
+  },
+  {
+    "subject": "Phishing email received - reporting",
+    "description": "Received suspicious email claiming to be from IT support asking for credentials. Sender: it-support@company-services.xyz. Link goes to fake login page. Reporting per policy. Deleted email.",
+    "category": "email",
+    "priority": "low",
+    "id": "TKT-0015",
+    "created_at": "2024-11-04T17:37:00"
+  },
+  {
+    "subject": "Printer showing 'Paper Jam' but no paper stuck",
+    "description": "HP LaserJet Pro M404dn shows paper jam error. Checked all trays, rear door, toner area - no paper visible. Power cycled, error returns immediately. High volume printing needed for month-end.",
+    "category": "printer",
+    "priority": "high",
+    "id": "TKT-0016",
+    "created_at": "2024-11-05T18:43:00"
+  },
+  {
+    "subject": "Print jobs stuck in queue on network printer",
+    "description": "Multiple users report jobs stuck in queue for printer PRN-3F-01. Restarting print spooler on server didn't help. Printer web interface shows 'Ready' but nothing prints.",
+    "category": "printer",
+    "priority": "medium",
+    "id": "TKT-0017",
+    "created_at": "2024-11-27T15:55:00"
+  },
+  {
+    "subject": "Cisco AnyConnect fails to connect - certificate error",
+    "description": "VPN connection fails with 'Certificate validation failed' error. Certificate expires in 2025. Works on colleague's laptop. Reinstalled AnyConnect, same issue. Need VPN for remote work tonight.",
+    "category": "vpn",
+    "priority": "critical",
+    "id": "TKT-0018",
+    "created_at": "2024-11-13T10:28:00"
+  },
+  {
+    "subject": "VPN connected but no access to internal resources",
+    "description": "AnyConnect shows connected, but can't RDP to dev server (10.0.5.50) or access intranet. Ping fails. Split tunneling enabled. Worked yesterday. No config changes on my end.",
+    "category": "vpn",
+    "priority": "high",
+    "id": "TKT-0019",
+    "created_at": "2024-11-18T12:18:00"
+  },
+  {
+    "subject": "Odoo ERP - Purchase Order approval workflow broken",
+    "description": "PO approval workflow stuck at 'Waiting for Manager Approval' even though manager clicked Approve. Button shows 'Approved' but status doesn't change. No error in logs. Blocking procurement.",
+    "category": "application",
+    "priority": "high",
+    "id": "TKT-0020",
+    "created_at": "2024-11-26T11:51:00"
+  },
+  {
+    "subject": "Qoyod - VAT return report showing incorrect totals",
+    "description": "Qoyod VAT return for Q4 shows wrong taxable amounts. Compared with manual ledger - discrepancy of ~15,000 SAR. Need to file by Thursday. Checked tax codes, seem correct.",
+    "category": "application",
+    "priority": "critical",
+    "id": "TKT-0021",
+    "created_at": "2024-11-08T15:17:00"
+  },
+  {
+    "subject": "SharePoint document library sync failing",
+    "description": "OneDrive sync client shows 'Processing changes' for 2 hours on 'Project Documents' library. 2,400 files, 12 GB. Tried pause/resume, reset sync. Other libraries sync fine.",
+    "category": "application",
+    "priority": "medium",
+    "id": "TKT-0022",
+    "created_at": "2024-11-24T12:04:00"
+  },
+  {
+    "subject": "SQL Server reporting services timeout on large report",
+    "description": "Monthly sales report (500k rows) times out after 30 seconds in SSRS. Runs fine in SSMS (8 seconds). Report server config has 30s timeout. Need to increase timeout or optimize query.",
+    "category": "database",
+    "priority": "medium",
+    "id": "TKT-0023",
+    "created_at": "2024-11-20T13:23:00"
+  },
+  {
+    "subject": "PostgreSQL connection pool exhausted",
+    "description": "Application throwing 'connection pool exhausted' errors. Max connections set to 100. Active sessions show 95 idle connections. Suspect connection leak in new microservice deployed yesterday.",
+    "category": "database",
+    "priority": "critical",
+    "id": "TKT-0024",
+    "created_at": "2024-11-14T16:07:00"
+  },
+  {
+    "subject": "Suspicious login attempt from unknown location",
+    "description": "Azure AD sign-in log shows successful login from Russia at 3 AM for my account. I was asleep in Jeddah. MFA was prompted. Changed password immediately. Need security review.",
+    "category": "security",
+    "priority": "critical",
+    "id": "TKT-0025",
+    "created_at": "2024-11-02T11:54:00"
+  },
+  {
+    "subject": "Windows Defender detected threat on USB drive",
+    "description": "Plugged in client's USB drive, Defender alerted 'Trojan:Win32/Wacatac.B!ml'. Quarantined. Need to scan system and advise client. Drive had project files needed for demo.",
+    "category": "security",
+    "priority": "high",
+    "id": "TKT-0026",
+    "created_at": "2024-11-16T10:50:00"
+  },
+  {
+    "subject": "Request new laptop for new hire",
+    "description": "New developer starting Monday. Need laptop with 32GB RAM, 1TB SSD, Windows 11 Pro. Standard dev image with Docker, VS Code, Git. Budget approved by IT manager.",
+    "category": "other",
+    "priority": "medium",
+    "id": "TKT-0027",
+    "created_at": "2024-11-22T18:08:00"
+  },
+  {
+    "subject": "Headset microphone not working in Teams",
+    "description": "Jabra Evolve2 65 mic not picking up audio in Teams calls. Works in Windows sound settings and Zoom. Teams device settings show correct mic selected. Updated Teams, same issue.",
+    "category": "other",
+    "priority": "low",
+    "id": "TKT-0028",
+    "created_at": "2024-11-22T18:54:00"
+  }
+]

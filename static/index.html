@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Support Ticket Classifier</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; min-height: 100vh; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #1a1a2e; font-size: 2rem; margin-bottom: 8px; }
+        .subtitle { color: #666; font-size: 1rem; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 24px; margin-bottom: 20px; }
+        .card h2 { color: #1a1a2e; font-size: 1.25rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 500; margin-bottom: 6px; color: #333; }
+        input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+        textarea { min-height: 120px; resize: vertical; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+        button { background: #4f46e5; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+        button:hover { background: #4338ca; }
+        button:active { transform: scale(0.98); }
+        button:disabled { background: #a5b4fc; cursor: not-allowed; }
+        .btn-secondary { background: #6b7280; }
+        .btn-secondary:hover { background: #4b5563; }
+
+        .result { display: none; }
+        .result.visible { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-category { background: #e0e7ff; color: #3730a3; }
+        .badge-priority-critical { background: #fee2e2; color: #991b1b; }
+        .badge-priority-high { background: #ffedd5; color: #9a3412; }
+        .badge-priority-medium { background: #fef3c7; color: #92400e; }
+        .badge-priority-low { background: #dcfce7; color: #166534; }
+        .confidence-bar { height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+        .confidence-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #818cf8); border-radius: 3px; transition: width 0.5s ease; }
+        .section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+        .section h3 { font-size: 0.875rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+        .sop-chunk { background: #f9fafb; border-left: 3px solid #4f46e5; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+        .sop-chunk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.75rem; }
+        .sop-source { color: #6b7280; font-weight: 500; }
+        .sop-score { color: #4f46e5; font-weight: 600; }
+        .sop-content { font-size: 0.875rem; line-height: 1.6; color: #374151; white-space: pre-wrap; }
+        .summary-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 16px; line-height: 1.7; color: #1e3a5f; }
+        .meta { display: flex; gap: 16px; font-size: 0.75rem; color: #9ca3af; margin-top: 16px; }
+        .error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px 16px; border-radius: 8px; display: none; }
+        .error.visible { display: block; }
+        .loading { text-align: center; padding: 40px; color: #6b7280; display: none; }
+        .loading.visible { display: block; }
+        .spinner { width: 32px; height: 32px; border: 3px solid #e5e7eb; border-top-color: #4f46e5; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .health { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: #6b7280; margin-bottom: 16px; }
+        .health-indicator { width: 10px; height: 10px; border-radius: 50%; background: #10b981; }
+        .health-indicator.degraded { background: #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>IT Support Ticket Classifier</h1>
+            <p class="subtitle">Classify tickets and retrieve SOP troubleshooting steps using AWS Bedrock and RAG</p>
+        </header>
+
+        <div class="health" id="health">
+            <span class="health-indicator" id="health-indicator"></span>
+            <span id="health-text">Checking service health...</span>
+        </div>
+
+        <div class="card">
+            <h2>Submit Ticket</h2>
+            <form id="ticket-form">
+                <div class="form-group">
+                    <label for="subject">Subject *</label>
+                    <input type="text" id="subject" name="subject" placeholder="e.g., Laptop won't connect to WiFi" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description *</label>
+                    <textarea id="description" name="description" placeholder="Describe the issue in detail..." required></textarea>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label for="user_id">User ID (optional)</label>
+                        <input type="text" id="user_id" name="user_id" placeholder="e.g., EMP-12345">
+                    </div>
+                    <div class="form-group">
+                        <label for="asset_tag">Asset Tag (optional)</label>
+                        <input type="text" id="asset_tag" name="asset_tag" placeholder="e.g., LT-2024-001">
+                    </div>
+                </div>
+                <button type="submit" id="submit-btn">Classify & Get SOP Steps</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing ticket with AWS Bedrock...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="result" id="result">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <h2 style="margin: 0;">Classification Result</h2>
+                    <div>
+                        <span class="badge badge-category" id="result-category">-</span>
+                        <span class="badge" id="result-priority">-</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 12px;">
+                    <label>Confidence</label>
+                    <div class="confidence-bar"><div class="confidence-fill" id="confidence-fill" style="width: 0%"></div></div>
+                    <small id="confidence-text" style="color: #6b7280;">0%</small>
+                </div>
+
+                <div class="section">
+                    <h3>Reasoning</h3>
+                    <p id="reasoning" style="color: #374151; line-height: 1.6;"></p>
+                </div>
+
+                <div class="section">
+                    <h3>Synthesized Troubleshooting Steps</h3>
+                    <div class="summary-box" id="summary"></div>
+                </div>
+
+                <div class="section">
+                    <h3>Referenced SOP Chunks</h3>
+                    <div id="sop-chunks"></div>
+                </div>
+
+                <div class="meta">
+                    <span>Ticket ID: <strong id="ticket-id">-</strong></span>
+                    <span>Processed in <strong id="processing-time">-</strong>ms</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Quick RAG Search</h2>
+            <div class="row">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="rag-query">Search SOPs</label>
+                    <input type="text" id="rag-query" placeholder="e.g., How to reset VPN password">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>&nbsp;</label>
+                    <button type="button" id="rag-search-btn" class="btn-secondary" style="width: 100%;">Search</button>
+                </div>
+            </div>
+            <div id="rag-results"></div>
+        </div>
+
+        <footer style="text-align: center; padding: 20px; color: #9ca3af; font-size: 0.875rem;">
+            Built with FastAPI, AWS Bedrock (Claude Haiku + Titan), RAG • <a href="/docs" style="color: #4f46e5;">API Docs</a>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE = '/api/v1';
+
+        async function checkHealth() {
+            try {
+                const res = await fetch(`${API_BASE}/health`);
+                const data = await res.json();
+                const indicator = document.getElementById('health-indicator');
+                const text = document.getElementById('health-text');
+                indicator.classList.toggle('degraded', data.status !== 'healthy');
+                text.textContent = `Status: ${data.status} • Bedrock: ${data.bedrock_available ? 'Connected' : 'Unavailable'} • SOPs loaded: ${data.sops_loaded}`;
+            } catch (e) {
+                document.getElementById('health-text').textContent = 'Health check failed';
+            }
+        }
+        checkHealth();
+
+        document.getElementById('ticket-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const result = document.getElementById('result');
+
+            btn.disabled = true;
+            loading.classList.add('visible');
+            error.classList.remove('visible');
+            result.classList.remove('visible');
+
+            const payload = {
+                subject: document.getElementById('subject').value,
+                description: document.getElementById('description').value,
+                user_id: document.getElementById('user_id').value || null,
+                asset_tag: document.getElementById('asset_tag').value || null,
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/classify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || 'Request failed');
+                }
+
+                const data = await res.json();
+                displayResult(data);
+            } catch (err) {
+                error.textContent = err.message;
+                error.classList.add('visible');
+            } finally {
+                btn.disabled = false;
+                loading.classList.remove('visible');
+            }
+        });
+
+        function displayResult(data) {
+            document.getElementById('result-category').textContent = data.classification.category;
+            document.getElementById('result-priority').textContent = data.classification.priority;
+            document.getElementById('result-priority').className = `badge badge-priority-${data.classification.priority}`;
+            document.getElementById('confidence-fill').style.width = `${(data.classification.confidence * 100).toFixed(0)}%`;
+            document.getElementById('confidence-text').textContent = `${(data.classification.confidence * 100).toFixed(0)}%`;
+            document.getElementById('reasoning').textContent = data.classification.reasoning;
+            document.getElementById('summary').innerHTML = data.rag_result.summary.replace(/\n/g, '<br>');
+            document.getElementById('ticket-id').textContent = data.ticket_id;
+            document.getElementById('processing-time').textContent = data.processing_time_ms.toFixed(0);
+
+            const chunksContainer = document.getElementById('sop-chunks');
+            chunksContainer.innerHTML = '';
+            if (data.rag_result.relevant_chunks.length === 0) {
+                chunksContainer.innerHTML = '<p style="color: #9ca3af; text-align: center; padding: 20px;">No relevant SOP chunks found.</p>';
+            } else {
+                data.rag_result.relevant_chunks.forEach(chunk => {
+                    const div = document.createElement('div');
+                    div.className = 'sop-chunk';
+                    div.innerHTML = `
+                        <div class="sop-chunk-header">
+                            <span class="sop-source">${chunk.source_file}</span>
+                            <span class="sop-score">${(chunk.similarity_score * 100).toFixed(1)}% match</span>
+                        </div>
+                        <div class="sop-content">${escapeHtml(chunk.content)}</div>
+                    `;
+                    chunksContainer.appendChild(div);
+                });
+            }
+
+            document.getElementById('result').classList.add('visible');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('rag-search-btn').addEventListener('click', async () => {
+            const query = document.getElementById('rag-query').value.trim();
+            const resultsDiv = document.getElementById('rag-results');
+            if (!query) return;
+
+            resultsDiv.innerHTML = '<p style="color: #6b7280;">Searching...</p>';
+
+            try {
+                const res = await fetch(`${API_BASE}/rag-search`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, top_k: 5, threshold: 0.5 }),
+                });
+                const data = await res.json();
+
+                if (data.relevant_chunks.length === 0) {
+                    resultsDiv.innerHTML = '<p style="color: #9ca3af;">No results found.</p>';
+                    return;
+                }
+
+                resultsDiv.innerHTML = '';
+                data.relevant_chunks.forEach(chunk => {
+                    const div = document.createElement('div');
+                    div.className = 'sop-chunk';
+                    div.innerHTML = `
+                        <div class="sop-chunk-header">
+                            <span class="sop-source">${chunk.source_file}</span>
+                            <span class="sop-score">${(chunk.similarity_score * 100).toFixed(1)}% match</span>
+                        </div>
+                        <div class="sop-content">${escapeHtml(chunk.content)}</div>
+                    `;
+                    resultsDiv.appendChild(div);
+                });
+            } catch (err) {
+                resultsDiv.innerHTML = `<p style="color: #991b1b;">Error: ${err.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
