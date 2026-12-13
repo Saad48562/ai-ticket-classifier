@@ -41,10 +41,10 @@ COPY data/ ./data/
 COPY static/ ./static/
 
 # Create required directories
-RUN mkdir -p /app/data/sops /app/data/tickets && \
+RUN mkdir -p /app/data/sops /app/data/tickets /app/.cache && \
     chown -R appuser:appuser /app
 
-# Switch to non-root user
+ENV HOME=/app PYTHONUNBUFFERED=1
 USER appuser
 
 # Expose port
