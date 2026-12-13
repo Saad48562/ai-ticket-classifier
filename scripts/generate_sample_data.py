@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Generate synthetic IT support tickets and SOP markdown files for testing."""
 import json
 import random
