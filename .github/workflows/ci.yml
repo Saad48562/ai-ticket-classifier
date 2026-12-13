@@ -73,9 +73,8 @@ jobs:
       - name: Test Docker image
         run: |
           docker run --rm -d --name test-container -p 8000:8000 ai-ticket-classifier:latest
-          sleep 10
-          curl -f http://localhost:8000/api/v1/health
-          docker stop test-container
+          for i in $(seq 1 30); do if curl -fs http://localhost:8000/api/v1/health; then echo healthy; docker stop test-container; exit 0; fi; sleep 3; done
+          echo 'Health check failed, container logs:'; docker logs test-container || true; docker stop test-container || true; exit 1
 
   docker-push:
     name: Push to GHCR
